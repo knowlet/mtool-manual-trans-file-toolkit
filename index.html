@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>遊戲語系檔案智慧翻譯工具 (Game Localization File Translator)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        /* Custom Styles */
+        body {
+            font-family: 'Inter', 'Noto Sans TC', sans-serif;
+            color: #E0E0E0;
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #1e293b; /* slate-800 */
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background-color: #475569; /* slate-600 */
+            border-radius: 4px;
+            border: 2px solid #1e293b; /* slate-800 */
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background-color: #64748b; /* slate-500 */
+        }
+        .card {
+            background-color: rgba(30, 41, 59, 0.6); /* bg-slate-800/60 */
+            backdrop-filter: blur(4px);
+            border: 1px solid #334155; /* border-slate-700 */
+            border-radius: 0.75rem; /* rounded-xl */
+            padding: 1.5rem; /* p-6 */
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25); /* shadow-2xl */
+        }
+        .status-badge {
+            padding-left: 0.625rem; /* px-2.5 */
+            padding-right: 0.625rem; /* px-2.5 */
+            padding-top: 0.125rem; /* py-0.5 */
+            padding-bottom: 0.125rem; /* py-0.5 */
+            font-size: 0.75rem; /* text-xs */
+            font-weight: 500; /* font-medium */
+            border-radius: 9999px; /* rounded-full */
+        }
+    </style>
+</head>
+<body class="bg-slate-900 min-h-screen custom-scrollbar">
+
+    <div class="container mx-auto p-4 md:p-8">
+        <!-- Header -->
+        <header class="text-center mb-8">
+            <h1 class="text-3xl md:text-4xl font-bold text-slate-100">🎮 遊戲語系檔案智慧翻譯工具</h1>
+            <p class="text-slate-400 mt-2">使用 Chrome AI 技術，智慧翻譯您的遊戲語言檔案</p>
+        </header>
+
+        <main class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Left Panel: Controls and Dictionary -->
+            <div class="lg:col-span-1 flex flex-col gap-6">
+                <!-- Control Panel -->
+                <div class="card">
+                    <h2 class="text-xl font-semibold text-slate-200 border-b border-slate-700 pb-3 mb-4">控制面板</h2>
+                    
+                    <!-- File Upload -->
+                    <div class="mb-4">
+                        <label for="file-upload" class="block text-sm font-medium text-slate-300 mb-2">1. 上傳JSON檔案</label>
+                        <div id="drop-zone" class="flex justify-center items-center w-full h-32 px-6 transition bg-slate-900/50 border-2 border-slate-600 border-dashed rounded-lg appearance-none cursor-pointer hover:border-cyan-500">
+                            <span class="flex items-center space-x-2">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" /></svg>
+                                <span class="font-medium text-slate-400" id="file-name-display">拖曳檔案至此, 或<span class="text-cyan-400">點擊上傳</span></span>
+                            </span>
+                        </div>
+                        <input type="file" id="file-upload" class="hidden" accept=".json">
+                    </div>
+
+                    <!-- Language Selection -->
+                    <div class="grid grid-cols-2 gap-4 mb-4">
+                        <div>
+                            <label for="source-lang" class="block text-sm font-medium text-slate-300 mb-2">來源語言</label>
+                            <select id="source-lang" class="w-full bg-slate-700/80 border border-slate-600 rounded-lg px-4 py-2 text-slate-200 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-cyan-500/80 focus:border-cyan-500 transition-all duration-300">
+                                <option value="en">English</option>
+                                <option value="zh-TW">中文</option>
+                                <option value="ja" selected>日本語</option>
+                                <option value="ko">한국어</option>
+                                <option value="fr">Français</option>
+                                <option value="de">Deutsch</option>
+                                <option value="es">Español</option>
+                                <option value="ru">Русский</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="target-lang" class="block text-sm font-medium text-slate-300 mb-2">目標語言</label>
+                            <select id="target-lang" class="w-full bg-slate-700/80 border border-slate-600 rounded-lg px-4 py-2 text-slate-200 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-cyan-500/80 focus:border-cyan-500 transition-all duration-300">
+                                <option value="zh-TW">中文</option>
+                                <option value="en">English</option>
+                                <option value="ja">日本語</option>
+                                <option value="ko">한국어</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons and Availability Message -->
+                    <div id="action-button-container" class="flex flex-col gap-3">
+                         <button id="start-translation" class="w-full px-4 py-2 rounded-lg font-semibold text-white transition-all duration-300 ease-in-out disabled:opacity-50 disabled:cursor-not-allowed transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-slate-900 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 shadow-lg shadow-cyan-500/30 hover:shadow-cyan-400/40 focus:ring-cyan-500" disabled>開始翻譯</button>
+                         <button id="export-json" class="w-full px-4 py-2 rounded-lg font-semibold text-white transition-all duration-300 ease-in-out disabled:opacity-50 disabled:cursor-not-allowed transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-slate-900 bg-slate-600 hover:bg-slate-500 shadow-md hover:shadow-lg focus:ring-slate-500" disabled>匯出翻譯檔案</button>
+                    </div>
+                </div>
+
+                <!-- Dictionary -->
+                <div class="card">
+                    <h2 class="text-xl font-semibold text-slate-200 border-b border-slate-700 pb-3 mb-4">自訂字典</h2>
+                    <div class="flex gap-2 mb-3">
+                        <input type="text" id="dict-original" placeholder="原文" class="w-full bg-slate-700/80 border border-slate-600 rounded-lg px-4 py-2 text-slate-200 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-cyan-500/80 focus:border-cyan-500 transition-all duration-300">
+                        <input type="text" id="dict-translation" placeholder="自訂譯文" class="w-full bg-slate-700/80 border border-slate-600 rounded-lg px-4 py-2 text-slate-200 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-cyan-500/80 focus:border-cyan-500 transition-all duration-300">
+                    </div>
+                    <button id="add-to-dict" class="w-full mb-4 px-4 py-2 rounded-lg font-semibold text-white transition-all duration-300 ease-in-out transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-slate-900 bg-slate-600 hover:bg-slate-500 shadow-md hover:shadow-lg focus:ring-slate-500">新增至字典</button>
+                    <div id="dictionary-list" class="max-h-48 overflow-y-auto custom-scrollbar space-y-2">
+                        <!-- Dictionary entries will be added here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Panel: Translation Results -->
+            <div class="lg:col-span-2 card">
+                <h2 class="text-xl font-semibold text-slate-200 border-b border-slate-700 pb-3 mb-4">翻譯結果</h2>
+
+                <!-- Progress Bar -->
+                <div id="progress-container" class="mb-4 hidden">
+                    <div class="flex justify-between mb-1">
+                        <span class="text-base font-medium text-slate-300">翻譯進度</span>
+                        <span id="progress-text" class="text-sm font-medium text-slate-300">0 / 0</span>
+                    </div>
+                    <div class="w-full bg-slate-700 rounded-full h-2.5">
+                        <div id="progress-bar" class="bg-cyan-600 h-2.5 rounded-full" style="width: 0%"></div>
+                    </div>
+                </div>
+                
+                <!-- Search -->
+                <div class="mb-4">
+                    <input type="text" id="search-input" placeholder="篩選原文或譯文..." class="w-full bg-slate-700/80 border border-slate-600 rounded-lg px-4 py-2 text-slate-200 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-cyan-500/80 focus:border-cyan-500 transition-all duration-300">
+                </div>
+                
+                <!-- Table -->
+                <div class="max-h-[70vh] overflow-y-auto custom-scrollbar">
+                    <table class="w-full text-sm text-left text-slate-400">
+                        <thead class="text-xs text-slate-300 uppercase bg-slate-700/50 sticky top-0">
+                            <tr>
+                                <th scope="col" class="px-6 py-3 w-2/5">原文</th>
+                                <th scope="col" class="px-6 py-3 w-2/5">譯文</th>
+                                <th scope="col" class="px-6 py-3 w-1/5">狀態</th>
+                            </tr>
+                        </thead>
+                        <tbody id="translation-table-body">
+                           <tr><td colspan="3" class="text-center py-10 text-slate-500">請先上傳JSON檔案...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+        
+        <!-- Message/Alert Box -->
+        <div id="message-box" class="hidden fixed top-5 right-5 bg-red-500 text-white py-2 px-4 rounded-lg shadow-lg">
+            <span id="message-text"></span>
+        </div>
+    </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    // --- DOM Elements ---
+    const fileUpload = document.getElementById('file-upload');
+    const dropZone = document.getElementById('drop-zone');
+    const fileNameDisplay = document.getElementById('file-name-display');
+    const startTranslationBtn = document.getElementById('start-translation');
+    const exportJsonBtn = document.getElementById('export-json');
+    const tableBody = document.getElementById('translation-table-body');
+    const progressContainer = document.getElementById('progress-container');
+    const progressBar = document.getElementById('progress-bar');
+    const progressText = document.getElementById('progress-text');
+    const searchInput = document.getElementById('search-input');
+    
+    const sourceLangSelect = document.getElementById('source-lang');
+    const targetLangSelect = document.getElementById('target-lang');
+    const actionButtonContainer = document.getElementById('action-button-container');
+
+    const dictOriginalInput = document.getElementById('dict-original');
+    const dictTranslationInput = document.getElementById('dict-translation');
+    const addToDictBtn = document.getElementById('add-to-dict');
+    const dictionaryList = document.getElementById('dictionary-list');
+    
+    const messageBox = document.getElementById('message-box');
+    const messageText = document.getElementById('message-text');
+
+    // --- State Variables ---
+    let originalData = {};
+    let translationJobs = [];
+    let customDictionary = new Map();
+    const BATCH_SIZE = 50; // Process 50 entries at a time for UI responsiveness
+    let isApiAvailable = true;
+    let isPairAvailable = true;
+
+    // --- Util Functions ---
+    const showMessage = (msg, isError = true) => {
+        messageText.textContent = msg;
+        messageBox.classList.toggle('bg-red-500', isError);
+        messageBox.classList.toggle('bg-green-500', !isError);
+        messageBox.classList.remove('hidden');
+        setTimeout(() => {
+            messageBox.classList.add('hidden');
+        }, 4000);
+    };
+
+    const chunkArray = (arr, size) => 
+        Array.from({ length: Math.ceil(arr.length / size) }, (v, i) =>
+            arr.slice(i * size, i * size + size)
+        );
+        
+    // --- Check for Translator API availability ---
+    if (!('Translator' in self)) {
+        showMessage('錯誤：您的瀏覽器不支援內建的 Translator API。', true);
+        startTranslationBtn.disabled = true;
+        startTranslationBtn.innerHTML = '不支援此瀏覽器';
+    }
+
+    // --- File Handling ---
+    const setupDragAndDrop = () => {
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+            dropZone.addEventListener(eventName, preventDefaults, false);
+        });
+
+        ['dragenter', 'dragover'].forEach(eventName => {
+            dropZone.addEventListener(eventName, () => dropZone.classList.add('border-cyan-500', 'bg-slate-800'), false);
+        });
+
+        ['dragleave', 'drop'].forEach(eventName => {
+            dropZone.addEventListener(eventName, () => dropZone.classList.remove('border-cyan-500', 'bg-slate-800'), false);
+        });
+
+        dropZone.addEventListener('drop', handleDrop, false);
+        dropZone.addEventListener('click', () => fileUpload.click());
+    };
+    
+    const preventDefaults = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+    };
+
+    const handleDrop = (e) => {
+        const dt = e.dataTransfer;
+        const files = dt.files;
+        handleFiles(files);
+    };
+
+    const handleFileSelect = (e) => {
+        handleFiles(e.target.files);
+    };
+
+    const handleFiles = (files) => {
+        if (files.length === 0) return;
+        const file = files[0];
+        if (!file.name.endsWith('.json')) {
+            showMessage('請上傳有效的.json檔案');
+            return;
+        }
+        
+        fileNameDisplay.textContent = file.name;
+        if (file.size > 2 * 1024 * 1024) {
+            showMessage('檔案較大，處理可能需要一些時間', false);
+        }
+
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            try {
+                const content = e.target.result;
+                originalData = JSON.parse(content);
+                prepareTranslationJobs();
+            } catch (err) {
+                showMessage('JSON檔案格式錯誤，無法解析');
+                console.error(err);
+            }
+        };
+        reader.onerror = () => {
+            showMessage('讀取檔案時發生錯誤');
+        };
+        reader.readAsText(file);
+    };
+    
+    const prepareTranslationJobs = () => {
+        translationJobs = [];
+        const keys = Object.keys(originalData);
+        if (keys.length === 0) {
+            showMessage('JSON檔案為空或格式不正確', true);
+            return;
+        }
+
+        keys.forEach(key => {
+            translationJobs.push({
+                original: key,
+                translation: '',
+                status: '待處理'
+            });
+        });
+
+        renderTable();
+        exportJsonBtn.disabled = true;
+        startTranslationBtn.disabled = false;
+    };
+
+    // --- Dictionary Logic ---
+    const renderDictionary = () => {
+        dictionaryList.innerHTML = '';
+        if (customDictionary.size === 0) {
+            dictionaryList.innerHTML = `<p class="text-sm text-slate-500">暫無詞條</p>`;
+        } else {
+            customDictionary.forEach((value, key) => {
+                const div = document.createElement('div');
+                div.className = 'flex justify-between items-center bg-slate-700/50 p-2 rounded-lg';
+                div.innerHTML = `
+                    <div class="text-sm flex-grow overflow-hidden">
+                        <p class="text-slate-400 truncate" title="${key}">${key}</p>
+                        <p class="text-cyan-400 font-semibold truncate" title="${value}">${value}</p>
+                    </div>
+                    <button class="remove-dict-item flex-shrink-0 w-6 h-6 flex items-center justify-center bg-slate-600 rounded-full text-slate-300 hover:bg-red-500 hover:text-white transition-colors duration-200 ml-2" data-key="${key}">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+                    </button>
+                `;
+                dictionaryList.appendChild(div);
+            });
+        }
+    };
+
+    const handleAddToDictionary = () => {
+        const original = dictOriginalInput.value.trim();
+        const translation = dictTranslationInput.value.trim();
+        if (original && translation) {
+            customDictionary.set(original, translation);
+            dictOriginalInput.value = '';
+            dictTranslationInput.value = '';
+            renderDictionary();
+        } else {
+            showMessage('原文和譯文不能為空');
+        }
+    };
+    
+    const handleRemoveFromDictionary = (e) => {
+        const button = e.target.closest('.remove-dict-item');
+        if (button) {
+            const key = button.dataset.key;
+            customDictionary.delete(key);
+            renderDictionary();
+        }
+    };
+
+    // --- UI Rendering ---
+    const getStatusBadge = (status) => {
+        switch (status) {
+            case '待處理': return `<span class="status-badge bg-slate-600 text-slate-200">待處理</span>`;
+            case '字典翻譯': return `<span class="status-badge bg-indigo-500 text-white">字典翻譯</span>`;
+            case 'AI翻譯': return `<span class="status-badge bg-cyan-600 text-white">AI翻譯</span>`;
+            case '已編輯': return `<span class="status-badge bg-amber-500 text-white">已編輯</span>`;
+            case '錯誤': return `<span class="status-badge bg-red-500 text-white">錯誤</span>`;
+            default: return `<span class="status-badge bg-gray-500 text-white">${status}</span>`;
+        }
+    };
+
+    const renderTable = (filter = '') => {
+        if (translationJobs.length === 0) {
+            tableBody.innerHTML = `<tr><td colspan="3" class="text-center py-10 text-slate-500">請先上傳JSON檔案...</td></tr>`;
+            return;
+        }
+
+        const lowerCaseFilter = filter.toLowerCase();
+        const filteredJobs = translationJobs.filter(job => 
+            job.original.toLowerCase().includes(lowerCaseFilter) ||
+            job.translation.toLowerCase().includes(lowerCaseFilter)
+        );
+
+        if (filteredJobs.length === 0 && translationJobs.length > 0) {
+            tableBody.innerHTML = `<tr><td colspan="3" class="text-center py-10 text-slate-500">沒有相符的條目</td></tr>`;
+            return;
+        }
+
+        tableBody.innerHTML = '';
+        filteredJobs.forEach((job) => {
+            const tr = document.createElement('tr');
+            tr.className = 'bg-slate-800 border-b border-slate-700 hover:bg-slate-700/50';
+            const originalJobIndex = translationJobs.findIndex(j => j.original === job.original);
+
+            tr.innerHTML = `
+                <td class="px-6 py-4 font-mono text-slate-300 break-all" title="${job.original}">${job.original}</td>
+                <td class="px-6 py-4">
+                    <input type="text" value="${job.translation}" class="w-full bg-transparent border-0 border-b-2 border-slate-600 focus:border-cyan-500 focus:outline-none focus:ring-0 p-1 transition" data-job-index="${originalJobIndex}">
+                </td>
+                <td class="px-6 py-4 status-cell">${getStatusBadge(job.status)}</td>
+            `;
+            tableBody.appendChild(tr);
+        });
+    };
+
+    // --- Translation Logic ---
+    const startTranslationProcess = async () => {
+        if (!isPairAvailable) {
+             showMessage('目前的語言組合不受支援，無法開始翻譯。');
+             return;
+        }
+        if (translationJobs.length === 0) {
+            showMessage('沒有要翻譯的內容');
+            return;
+        }
+
+        startTranslationBtn.disabled = true;
+        exportJsonBtn.disabled = true;
+        
+        const sourceLanguage = sourceLangSelect.value;
+        const targetLanguage = targetLangSelect.value;
+        
+        let translator;
+        try {
+            translator = await Translator.create({ sourceLanguage, targetLanguage });
+        } catch (e) {
+            showMessage('無法建立翻譯器', true);
+            console.error(e);
+            startTranslationBtn.disabled = false;
+            return;
+        }
+
+        const pendingJobs = [];
+        translationJobs.forEach(job => {
+            if (customDictionary.has(job.original)) {
+                job.translation = customDictionary.get(job.original);
+                job.status = '字典翻譯';
+            } else {
+                pendingJobs.push(job);
+            }
+        });
+        renderTable(searchInput.value);
+
+        if (pendingJobs.length === 0) {
+            showMessage('所有條目均透過字典翻譯完成', false);
+            exportJsonBtn.disabled = false;
+            return;
+        }
+        
+        const batches = chunkArray(pendingJobs, BATCH_SIZE);
+        let processedCount = 0;
+        const totalToProcess = pendingJobs.length;
+        
+        progressContainer.classList.remove('hidden');
+        progressText.textContent = `0 / ${totalToProcess}`;
+        progressBar.style.width = '0%';
+        
+        for (const batch of batches) {
+            await processBatch(batch, translator);
+            processedCount += batch.length;
+            const progress = Math.round((processedCount / totalToProcess) * 100);
+            progressBar.style.width = `${progress}%`;
+            progressText.textContent = `${processedCount} / ${totalToProcess}`;
+        }
+
+        showMessage('AI翻譯完成！', false);
+        startTranslationBtn.disabled = false;
+        exportJsonBtn.disabled = false;
+    };
+    
+    const processBatch = async (batch, translator) => {
+        for (const job of batch) {
+            try {
+                const result = await translator.translate(job.original);
+                job.translation = result;
+                job.status = 'AI翻譯';
+            } catch (err) {
+                console.error(`翻譯失敗 "${job.original}":`, err);
+                job.status = '錯誤';
+            }
+            
+            const row = tableBody.querySelector(`input[data-job-index="${translationJobs.findIndex(j => j.original === job.original)}"]`)?.closest('tr');
+            if (row) {
+                row.querySelector('input').value = job.translation;
+                row.querySelector('.status-cell').innerHTML = getStatusBadge(job.status);
+            }
+        }
+    };
+
+    // --- Export ---
+    const exportJsonFile = () => {
+        const finalTranslations = {};
+        translationJobs.forEach(job => {
+            finalTranslations[job.original] = job.translation;
+        });
+
+        const jsonString = JSON.stringify(finalTranslations, null, 2);
+        const blob = new Blob([jsonString], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        const originalFileName = fileNameDisplay.textContent.replace('.json', '');
+        a.download = `${originalFileName}_${targetLangSelect.value}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+    };
+
+    // --- Event Listeners ---
+    fileUpload.addEventListener('change', handleFileSelect);
+    startTranslationBtn.addEventListener('click', startTranslationProcess);
+    exportJsonBtn.addEventListener('click', exportJsonFile);
+    searchInput.addEventListener('input', (e) => renderTable(e.target.value));
+    
+    
+    addToDictBtn.addEventListener('click', handleAddToDictionary);
+    dictionaryList.addEventListener('click', handleRemoveFromDictionary);
+
+    tableBody.addEventListener('input', (e) => {
+        if (e.target.tagName === 'INPUT') {
+            const index = parseInt(e.target.dataset.jobIndex, 10);
+            if (!isNaN(index) && translationJobs[index]) {
+                translationJobs[index].translation = e.target.value;
+                if (translationJobs[index].status !== '字典翻譯') {
+                    translationJobs[index].status = '已編輯';
+                    const statusCell = e.target.closest('tr').querySelector('.status-cell');
+                    if (statusCell) {
+                        statusCell.innerHTML = getStatusBadge('已編輯');
+                    }
+                }
+            }
+        }
+    });
+
+    // --- Init ---
+    setupDragAndDrop();
+    renderDictionary();
+});
+</script>
+</body>
+</html>
+
